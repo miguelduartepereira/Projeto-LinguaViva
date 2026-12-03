@@ -1,17 +1,91 @@
 {% extends "base.html" %}
 {% block titulo %}{{ licao.titulo }} — LinguaViva{% endblock %}
 {% block conteudo %}
-<h1 class="h3">{{ licao.titulo }} <small class="text-muted">({{ licao.nivel }})</small></h1>
-<p>{{ licao.descricao or "" }}</p>
-<p>Progresso: {{ licao.percentagem_concluida }}%</p>
 
-<h2 class="h5 mt-4">Exercícios</h2>
-<ol>
+{# Cor da barra de progresso: verde >= 80%, amarelo >= 50%, vermelho < 50% #}
+{% set p = licao.percentagem_concluida %}
+{% if p >= 80 %}
+    {% set cor_progresso = "bg-success" %}
+{% elif p >= 50 %}
+    {% set cor_progresso = "bg-warning text-dark" %}
+{% else %}
+    {% set cor_progresso = "bg-danger" %}
+{% endif %}
+
+{# Cor do badge de nível: A1/A2 = info, B1/B2 = warning, C1/C2 = danger #}
+{% if licao.nivel in ["A1", "A2"] %}
+    {% set cor_nivel = "bg-info text-dark" %}
+{% elif licao.nivel in ["B1", "B2"] %}
+    {% set cor_nivel = "bg-warning text-dark" %}
+{% else %}
+    {% set cor_nivel = "bg-danger" %}
+{% endif %}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{{ url_for('licoes_lista') }}">Lições</a></li>
+        <li class="breadcrumb-item active">{{ licao.titulo }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h1 class="h3 mb-3">
+            {{ licao.titulo }}
+            <span class="badge {{ cor_nivel }} align-middle" style="font-size: .5em;">Nível {{ licao.nivel }}</span>
+        </h1>
+        <!-- Barra de progresso da lição -->
+        <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-semibold">Progresso</span>
+            <span>{{ p }}%</span>
+        </div>
+        <div class="progress mb-3" role="progressbar" aria-label="Progresso da lição"
+             aria-valuenow="{{ licao.percentagem_concluida }}" aria-valuemin="0" aria-valuemax="100"
+             style="height: 22px;">
+            <div class="progress-bar progress-bar-striped {{ cor_progresso }}" style="width: {{ p }}%">{{ p }}%</div>
+        </div>
+
+        <p class="text-muted mb-3"><i class="bi bi-translate me-1"></i>{{ licao.lingua }}</p>
+        <!-- Descrição da lição num alert com ícone -->
+        {% if licao.descricao %}
+        <div class="alert alert-info d-flex align-items-start" role="alert">
+            <i class="bi bi-lightbulb-fill fs-5 me-2"></i>
+            <div>{{ licao.descricao }}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Exercícios num accordion (um accordion-item por exercício) -->
+<h2 class="h5 mb-3"><i class="bi bi-list-check me-1"></i>Exercícios</h2>
+{% if licao.exercicios %}
+<div class="accordion accordion-flush shadow-sm bg-white rounded" id="exercicios">
     {% for ex in licao.exercicios %}
-    <li><strong>{{ ex.titulo }}</strong> — {{ ex.enunciado }}</li>
-    {% else %}
-    <li>Esta lição ainda não tem exercícios.</li>
+    <div class="accordion-item">
+        <h3 class="accordion-header">
+            <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#ex{{ ex.id }}"
+                    aria-expanded="{% if loop.first %}true{% else %}false{% endif %}" aria-controls="ex{{ ex.id }}">
+                <span class="badge rounded-pill bg-secondary me-2">{{ ex.numero }}</span> {{ ex.titulo }}
+            </button>
+        </h3>
+        <div id="ex{{ ex.id }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+             data-bs-parent="#exercicios">
+            <div class="accordion-body">
+                <p>{{ ex.enunciado }}</p>
+                <textarea class="form-control" name="resposta_{{ ex.id }}" rows="3"
+                          aria-label="Resposta ao exercício {{ ex.numero }}"
+                          placeholder="Escreva aqui a sua resposta..."></textarea>
+            </div>
+        </div>
+    </div>
     {% endfor %}
-</ol>
-<a href="{{ url_for('licoes_lista') }}">← Voltar às lições</a>
+</div>
+{% else %}
+<p class="text-muted">Esta lição ainda não tem exercícios.</p>
+{% endif %}
+
+<div class="mt-3">
+    <a href="{{ url_for('licoes_lista') }}">← Voltar às lições</a>
+</div>
 {% endblock %}

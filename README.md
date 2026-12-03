@@ -28,6 +28,16 @@ Abrir http://localhost:5000
 
 ### Criar uma lição de exemplo (para a demonstração)
 
+Opção rápida (cria a lição "No restaurante" com 4 exercícios, usada na demonstração da Sessão 6):
+
+```
+python criar_licao_exemplo.py
+```
+
+(Correr só uma vez: se correr de novo, cria outra lição igual.)
+
+Ou, à mão, com o `flask shell`:
+
 ```
 flask shell
 >>> from app import db

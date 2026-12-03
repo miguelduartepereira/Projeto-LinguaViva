@@ -1,0 +1,21 @@
+{# Macros reutilizáveis dos formulários #}
+
+{# campo(): desenha um campo WTForms com label, classe Bootstrap e mensagens de erro #}
+{% macro campo(field) %}
+<div class="mb-3">
+    {{ field.label(class="form-label") }}
+    {% if field.type == "SelectField" %}
+        {% set classe = "form-select" %}
+    {% else %}
+        {% set classe = "form-control" %}
+    {% endif %}
+    {% if field.errors %}
+        {{ field(class=classe + " is-invalid", **kwargs) }}
+        {% for erro in field.errors %}
+            <div class="invalid-feedback">{{ erro }}</div>
+        {% endfor %}
+    {% else %}
+        {{ field(class=classe, **kwargs) }}
+    {% endif %}
+</div>
+{% endmacro %}
