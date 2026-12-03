@@ -12,7 +12,7 @@ env/
 .vscode/
 .idea/
 
-# Base de dados local (gerada a partir de db/schema.sql)
+# Base de dados local
 *.db
 *.sqlite
 *.sqlite3
@@ -22,3 +22,7 @@ env/
 
 #zip
 *.zip
+
+# Flask
+.env
+instance/

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}{{ licao.titulo }} — LinguaViva{% endblock %}
+{% block conteudo %}
+<h1 class="h3">{{ licao.titulo }} <small class="text-muted">({{ licao.nivel }})</small></h1>
+<p>{{ licao.descricao or "" }}</p>
+<p>Progresso: {{ licao.percentagem_concluida }}%</p>
+
+<h2 class="h5 mt-4">Exercícios</h2>
+<ol>
+    {% for ex in licao.exercicios %}
+    <li><strong>{{ ex.titulo }}</strong> — {{ ex.enunciado }}</li>
+    {% else %}
+    <li>Esta lição ainda não tem exercícios.</li>
+    {% endfor %}
+</ol>
+<a href="{{ url_for('licoes_lista') }}">← Voltar às lições</a>
+{% endblock %}
