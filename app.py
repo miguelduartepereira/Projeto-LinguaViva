@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from flask import Flask, render_template, redirect, url_for, flash
+from flask import Flask, render_template, redirect, url_for, flash, request, jsonify
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SelectField, SubmitField
 from wtforms.validators import DataRequired, Length
@@ -19,6 +19,10 @@ migrate.init_app(app, db)
 
 # Importar os modelos depois de configurar o db (o Flask-Migrate precisa de os conhecer)
 from models import Licao, Exercicio
+
+# Registar o Blueprint da API das lições
+from api_licoes import licoes_api
+app.register_blueprint(licoes_api)
 
 NIVEIS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 
@@ -66,6 +70,8 @@ def licao_nova():
 # ── Erros ─────────────────────────────────────────────────────────────────────
 @app.errorhandler(404)
 def erro_404(e):
+    if request.path.startswith("/api/"):          # a API responde sempre em JSON
+        return jsonify({"erro": "Recurso não encontrado"}), 404
     return render_template("404.html"), 404
 
 
