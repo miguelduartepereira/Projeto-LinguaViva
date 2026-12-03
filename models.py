@@ -17,6 +17,16 @@ class Licao(db.Model):
                                  cascade="all, delete-orphan",
                                  order_by="Exercicio.numero")
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "titulo": self.titulo,
+            "lingua": self.lingua,
+            "nivel": self.nivel,
+            "descricao": self.descricao,
+            "percentagem_concluida": self.percentagem_concluida,
+        }
+
     def __repr__(self):
         return f"<Licao {self.titulo}>"
 
