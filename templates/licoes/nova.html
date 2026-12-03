@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Nova lição — LinguaViva{% endblock %}
+{% block conteudo %}
+<h1 class="h3 mb-3">Nova lição</h1>
+<form method="POST" novalidate style="max-width: 500px;">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.titulo.label(class="form-label") }} {{ form.titulo(class="form-control") }}</div>
+    <div class="mb-3">{{ form.lingua.label(class="form-label") }} {{ form.lingua(class="form-control") }}</div>
+    <div class="mb-3">{{ form.nivel.label(class="form-label") }} {{ form.nivel(class="form-select") }}</div>
+    <div class="mb-3">{{ form.descricao.label(class="form-label") }} {{ form.descricao(class="form-control", rows=3) }}</div>
+    {{ form.submit(class="btn btn-primary") }}
+</form>
+{% endblock %}
