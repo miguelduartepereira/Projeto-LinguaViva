@@ -15,3 +15,10 @@ NIVEIS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 def listar():
     items = Licao.query.all()
     return jsonify([i.to_dict() for i in items]), 200
+
+
+# GET /api/licoes/<id> -> obter uma lição pelo id
+@licoes_api.route("/<int:id>", methods=["GET"])
+def detalhe(id):
+    item = Licao.query.get_or_404(id)
+    return jsonify(item.to_dict()), 200
