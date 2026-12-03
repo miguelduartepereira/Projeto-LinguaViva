@@ -77,3 +77,12 @@ def actualizar(id):
     item.percentagem_concluida = dados.get("percentagem_concluida", item.percentagem_concluida)
     db.session.commit()
     return jsonify(item.to_dict()), 200
+
+
+# DELETE /api/licoes/<id> -> apagar uma lição (204 = sem conteúdo)
+@licoes_api.route("/<int:id>", methods=["DELETE"])
+def apagar(id):
+    item = Licao.query.get_or_404(id)
+    db.session.delete(item)
+    db.session.commit()
+    return "", 204
