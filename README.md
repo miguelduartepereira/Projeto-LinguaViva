@@ -42,6 +42,23 @@ flask shell
 >>> db.session.commit()
 ```
 
+### API REST das lições (`/api/licoes`)
+
+| Método | Endpoint | Descrição | Respostas |
+|---|---|---|---|
+| GET | `/api/licoes` | Lista todas as lições | 200 |
+| GET | `/api/licoes/<id>` | Devolve uma lição | 200, 404 |
+| POST | `/api/licoes` | Cria uma lição (`titulo`, `lingua`, `nivel` obrigatórios) | 201, 400, 422 |
+| PUT | `/api/licoes/<id>` | Actualiza uma lição | 200, 404, 422 |
+| DELETE | `/api/licoes/<id>` | Apaga uma lição | 204, 404 |
+
+Exemplo (PowerShell, com a aplicação a correr):
+
+```powershell
+curl.exe -X POST http://127.0.0.1:5000/api/licoes -H "Content-Type: application/json" -d '{\"titulo\": \"No restaurante\", \"lingua\": \"Francês\", \"nivel\": \"A2\"}'
+curl.exe http://127.0.0.1:5000/api/licoes
+```
+
 ### Estrutura
 
 - `app.py` — aplicação Flask e rotas HTML
