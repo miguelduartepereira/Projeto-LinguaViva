@@ -1,0 +1,6 @@
+{# Mensagens flash (incluído no base.html com include) #}
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensagem in mensagens %}
+        <div class="alert alert-{{ 'success' if categoria == 'success' else 'danger' }}">{{ mensagem }}</div>
+    {% endfor %}
+{% endwith %}
