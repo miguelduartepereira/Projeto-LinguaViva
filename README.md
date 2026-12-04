@@ -26,6 +26,12 @@ flask run
 
 Abrir http://localhost:5000
 
+### Autenticação
+
+A aplicação inclui registo, login e logout com Flask-Login. Crie uma conta em
+`/registo`; as passwords são guardadas com hash seguro. As páginas de lições
+requerem sessão autenticada.
+
 ### Criar uma lição de exemplo (para a demonstração)
 
 Opção rápida (cria a lição "No restaurante" com 4 exercícios, usada na demonstração da Sessão 6):
