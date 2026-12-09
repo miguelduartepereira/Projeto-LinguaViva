@@ -25,8 +25,9 @@ class AuthService:
 
     # ---------- Lab 1: passwords com bcrypt ----------
 
-    def registar(self, login, senha, perfil):
-        """Regista um utilizador novo (só para administradores)."""
+    def registar(self, login, senha, perfil, professor=None):
+        """Regista um utilizador novo (só para administradores).
+        Para o perfil Professor, passar o professor a que a conta pertence."""
         if not login or not login.strip():
             raise ValueError("O utilizador é obrigatório.")
         if len(senha) < 8:
@@ -40,6 +41,7 @@ class AuthService:
         hash_senha = bcrypt.hashpw(senha.encode("utf-8"), bcrypt.gensalt(rounds=12))
         # a coluna password_hash é TEXT, por isso guardamos o hash como texto
         u = Utilizador(0, login.strip(), hash_senha.decode("utf-8"), perfil)
+        u._professor = professor
         return self._repo.inserir(u)
 
     def autenticar(self, login, senha):

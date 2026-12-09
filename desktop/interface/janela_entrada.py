@@ -31,7 +31,7 @@ def criar_interface(janela):
         try:
             utilizador = _auth_service.autenticar(login, senha)
             token = _auth_service.criar_token(utilizador)
-            _abrir_menu_perfil(janela, utilizador._perfil, token)
+            _abrir_menu_perfil(janela, utilizador, token)
         except ValueError as erro:
             messagebox.showerror("LinguaViva", str(erro))
             entry_pass.delete(0, tk.END)
@@ -40,21 +40,21 @@ def criar_interface(janela):
     entry_user.focus_set()
 
 
-def _abrir_menu_perfil(janela, perfil, token):
+def _abrir_menu_perfil(janela, utilizador, token):
     for widget in janela.winfo_children():
         widget.destroy()
 
     # The token is retained on the window until the later RBAC work passes it
     # to each protected service operation.
     janela.token_sessao = token
-    perfil_normalizado = perfil.lower().replace("ç", "c").replace("ã", "a")
+    perfil_normalizado = utilizador._perfil.lower().replace("ç", "c").replace("ã", "a")
 
     if perfil_normalizado == "secretaria":
         from interface.menu_secretaria_gui import abrir_menu_secretaria
         abrir_menu_secretaria(janela)
     elif perfil_normalizado == "professor":
         from interface.menu_professor import MenuProfessorGUI
-        MenuProfessorGUI(janela)
+        MenuProfessorGUI(janela, utilizador)
     elif perfil_normalizado == "direcao":
         from interface.menu_direcao import criar_menu_direcao
         criar_menu_direcao(janela)

@@ -25,10 +25,15 @@ class UtilizadorRepository:
             return self._mapear(linha) if linha else None
 
     def _mapear(self, linha) -> Utilizador:
-        return Utilizador(
+        utilizador = Utilizador(
             id=linha["id"],
             username=linha["username"],
             passwordHash=linha["password_hash"],
             perfil=linha["perfil"],
             ativo=bool(linha["ativo"]),
         )
+        # se for um professor, carregar o professor associado (vem do login, não de uma combobox)
+        if linha["professor_id"] is not None:
+            from repositories.professor_repository import ProfessorRepository
+            utilizador._professor = ProfessorRepository().obter_por_id(linha["professor_id"])
+        return utilizador

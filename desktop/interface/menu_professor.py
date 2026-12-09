@@ -9,33 +9,29 @@ from models.presenca import Presenca
 from repositories.matricula_repository import MatriculaRepository
 from services.aula_service import AulaService
 from services.matricula_service import MatriculaService
-from services.professor_service import ProfessorService
 from services.turma_service import TurmaService
 
 
 class MenuProfessorGUI:
-    def __init__(self, root, rgpd_validado=False):
+    def __init__(self, root, utilizador, rgpd_validado=False):
         self.root = root
         self.root.title("LinguaViva - Menu Professor")
         self.root.geometry("500x650")
         self.rgpd_validado = rgpd_validado
-        self.professor_service = ProfessorService()
         self.turma_service = TurmaService()
         self.aula_service = AulaService()
         self.matricula_service = MatriculaService()
         self.matricula_repo = MatriculaRepository()
-        self.professores = [p for p in self.professor_service.listar() if p._ativo]
-        self.professor_atual = None
+        # o professor é o do utilizador que fez login (já não se escolhe numa combobox)
+        self.professor_atual = utilizador._professor
 
         self.main_frame = ttk.LabelFrame(root, text="Menu - Professor")
         self.main_frame.pack(fill="both", expand=True, padx=20, pady=20)
-        ttk.Label(self.main_frame, text="Professor:").pack(anchor="w", padx=10, pady=(10, 0))
-        self.combo_professor = ttk.Combobox(
-            self.main_frame, state="readonly",
-            values=[f"{p._id} - {p._nome}" for p in self.professores],
-        )
-        self.combo_professor.pack(fill="x", padx=10, pady=5)
-        self.combo_professor.bind("<<ComboboxSelected>>", self.selecionar_professor)
+        if self.professor_atual:
+            texto_professor = "Professor: " + self.professor_atual._nome
+        else:
+            texto_professor = "Este utilizador não está associado a nenhum professor."
+        ttk.Label(self.main_frame, text=texto_professor).pack(anchor="w", padx=10, pady=(10, 5))
 
         self.rgpd_panel = RGPDPanel(self.main_frame, self.atualizar_rgpd)
         self.rgpd_panel.pack(fill="x", padx=10, pady=10)
@@ -55,16 +51,12 @@ class MenuProfessorGUI:
     def atualizar_rgpd(self, confirmado):
         self.rgpd_validado = confirmado
 
-    def selecionar_professor(self, evento=None):
-        indice = self.combo_professor.current()
-        self.professor_atual = self.professores[indice] if indice >= 0 else None
-
     def verificar_rgpd(self):
         if not self.rgpd_validado:
             messagebox.showwarning("Aviso RGPD", "Necessário confirmar a autorização no Painel RGPD para aceder a dados de alunos.")
             return False
         if self.professor_atual is None:
-            messagebox.showwarning("Professor", "Selecione o professor que está a utilizar a aplicação.")
+            messagebox.showwarning("Professor", "Este utilizador não está associado a nenhum professor. Fale com a Secretaria.")
             return False
         return True
 
