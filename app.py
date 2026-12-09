@@ -3,6 +3,7 @@ from urllib.parse import urljoin, urlparse
 from dotenv import load_dotenv
 from flask import Flask, render_template, redirect, url_for, flash, request, jsonify
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
+from sqlalchemy import or_
 from flask_wtf import FlaskForm
 from wtforms import StringField, TextAreaField, SelectField, SubmitField
 from wtforms.validators import DataRequired, Length
@@ -120,7 +121,9 @@ def auth_logout():
 @app.route("/licoes")
 @login_required
 def licoes_lista():
-    licoes = Licao.query.order_by(Licao.lingua, Licao.nivel).all()
+    licoes = Licao.query.filter(
+        or_(Licao.utilizador_id.is_(None), Licao.utilizador_id == current_user.id)
+    ).order_by(Licao.lingua, Licao.nivel).all()
     return render_template("licoes/lista.html", licoes=licoes)
 
 
@@ -128,6 +131,8 @@ def licoes_lista():
 @login_required
 def licao_detalhe(id):
     licao = Licao.query.get_or_404(id)
+    if licao.utilizador_id is not None and licao.utilizador_id != current_user.id:
+        return render_template("404.html"), 404
     return render_template("licoes/detalhe.html", licao=licao)
 
 
@@ -137,7 +142,8 @@ def licao_nova():
     form = LicaoForm()
     if form.validate_on_submit():
         licao = Licao(titulo=form.titulo.data, lingua=form.lingua.data,
-                      nivel=form.nivel.data, descricao=form.descricao.data)
+                      nivel=form.nivel.data, descricao=form.descricao.data,
+                      utilizador=current_user)
         db.session.add(licao)
         db.session.commit()
         flash("Lição criada!", "success")

@@ -12,6 +12,7 @@ class Utilizador(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     lingua_preferida = db.Column(db.String(50), nullable=True)
     ativo = db.Column(db.Boolean, default=True, nullable=False)
+    licoes = db.relationship("Licao", back_populates="utilizador", lazy=True)
 
     @property
     def is_active(self):
@@ -34,6 +35,8 @@ class Licao(db.Model):
     nivel = db.Column(db.String(2), nullable=False)          # A1, A2, B1, B2, C1, C2
     descricao = db.Column(db.Text, nullable=True)
     percentagem_concluida = db.Column(db.Integer, default=0, nullable=False)
+    utilizador_id = db.Column(db.Integer, db.ForeignKey("utilizadores.id"), nullable=True)
+    utilizador = db.relationship("Utilizador", back_populates="licoes")
 
     # Relação: uma Lição tem muitos Exercícios
     exercicios = db.relationship("Exercicio", backref="licao", lazy=True,
