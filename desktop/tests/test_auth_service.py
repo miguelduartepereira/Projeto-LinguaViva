@@ -24,7 +24,7 @@ class TestAuthService(unittest.TestCase):
         self.auth = AuthService(self.repo)
 
     def registar_e_obter(self, senha="Segura#2026", perfil="Secretaria"):
-        self.auth.registar("ana", senha, perfil)
+        self.auth.registar_utilizador("ana", senha, perfil)
         guardado = self.repo.inserir.call_args[0][0]   # o Utilizador enviado ao repositório
         self.repo.obter_por_username.return_value = guardado
         return guardado
@@ -36,8 +36,8 @@ class TestAuthService(unittest.TestCase):
         self.assertNotIn("Segura#2026", u._passwordHash)
 
     def test_mesma_password_da_hashes_diferentes(self):
-        self.auth.registar("a", "Segura#2026", "Secretaria")
-        self.auth.registar("b", "Segura#2026", "Secretaria")
+        self.auth.registar_utilizador("a", "Segura#2026", "Secretaria")
+        self.auth.registar_utilizador("b", "Segura#2026", "Secretaria")
         h1 = self.repo.inserir.call_args_list[0][0][0]._passwordHash
         h2 = self.repo.inserir.call_args_list[1][0][0]._passwordHash
         self.assertNotEqual(h1, h2)   # salt diferente
@@ -65,14 +65,14 @@ class TestAuthService(unittest.TestCase):
 
     def test_password_curta_e_perfil_invalido(self):
         with self.assertRaises(ValueError):
-            self.auth.registar("ana", "123", "Secretaria")
+            self.auth.registar_utilizador("ana", "123", "Secretaria")
         with self.assertRaises(ValueError):
-            self.auth.registar("ana", "Segura#2026", "Admin")
+            self.auth.registar_utilizador("ana", "Segura#2026", "Admin")
 
     def test_utilizador_repetido(self):
         self.repo.obter_por_username.return_value = Utilizador(1, "ana", "x", "Secretaria")
         with self.assertRaises(ValueError):
-            self.auth.registar("ana", "Segura#2026", "Secretaria")
+            self.auth.registar_utilizador("ana", "Segura#2026", "Secretaria")
 
     # ----- Lab 2: JWT
     def test_token_tem_perfil_e_expira(self):

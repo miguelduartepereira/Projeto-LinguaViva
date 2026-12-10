@@ -38,7 +38,7 @@ while True:
             print("Professor inválido.")
             continue
     try:
-        novo_id = auth.registar(login, senha, perfil, professor)
+        novo_id = auth.registar_utilizador(login, senha, perfil, professor)
         print("OK utilizador criado com id", novo_id)
     except ValueError as erro:
         print("Erro:", erro)

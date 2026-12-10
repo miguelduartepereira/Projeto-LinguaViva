@@ -96,6 +96,15 @@ python main.py
 
 A chave secreta dos tokens JWT (`LINGUAVIVA_SECRET`) é lida do ficheiro `.env`, que está no
 `.gitignore` e por isso não vai para o GitHub. Sem ela a aplicação não arranca.
+O valor do `.env.example` é curto de propósito; no `.env` real deve usar-se uma chave com
+32 ou mais caracteres.
+
+Para criar os 3 utilizadores de teste (`secretaria`, `professor` e `direcao`), com a password
+`LINGUAVIVA_SENHA_TESTE` do `.env`:
+
+```bash
+python seed_utilizadores.py
+```
 
 No primeiro arranque, a base de dados (`db/linguaviva.db`) é **criada automaticamente** a partir
 do `db/schema.sql` — não é preciso configurar nada. O ficheiro `.db` não é versionado no
