@@ -8,6 +8,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
 sys.path.insert(0, os.path.join(RAIZ, "src"))
 
+# chave só para os testes (na aplicação vem do ficheiro .env)
+os.environ.setdefault("LINGUAVIVA_SECRET", "chave-de-teste-com-32-caracteres!!")
+
 import jwt
 from models.utilizador import Utilizador
 from services.auth_service import AuthService, SECRET_KEY
@@ -75,14 +78,14 @@ class TestAuthService(unittest.TestCase):
     def test_token_tem_perfil_e_expira(self):
         u = self.registar_e_obter(perfil="Direcao")
         dados = self.auth.validar_token(self.auth.criar_token(u))
-        self.assertEqual(dados["sub"], "ana")
+        self.assertEqual(dados["login"], "ana")
         self.assertEqual(dados["perfil"], "direcao")
         self.assertEqual(dados["exp"] - dados["iat"], 8 * 3600)
 
     def test_token_alterado_e_rejeitado(self):
         u = self.registar_e_obter()
         token = self.auth.criar_token(u)
-        falso = jwt.encode({"sub": "ana", "perfil": "direcao", "iss": "linguaviva"},
+        falso = jwt.encode({"login": "ana", "perfil": "direcao", "iss": "linguaviva"},
                            "outra-chave-qualquer-com-32-caracteres", algorithm="HS256")
         with self.assertRaises(PermissionError):
             self.auth.validar_token(falso)
@@ -96,7 +99,7 @@ class TestAuthService(unittest.TestCase):
         self.assertEqual(dados["perfil"], "professor")
 
     def test_token_expirado(self):
-        expirado = jwt.encode({"sub": "ana", "perfil": "secretaria", "iss": "linguaviva", "exp": 1},
+        expirado = jwt.encode({"login": "ana", "perfil": "secretaria", "iss": "linguaviva", "exp": 1},
                               SECRET_KEY, algorithm="HS256")
         with self.assertRaises(PermissionError):
             self.auth.validar_token(expirado)

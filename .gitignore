@@ -23,6 +23,8 @@ env/
 #zip
 *.zip
 
-# Flask
+# Segredos (.env da versão web e da versão desktop)
 .env
+
+# Flask
 instance/

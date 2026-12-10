@@ -4,15 +4,20 @@
 
 import os
 import datetime
+from pathlib import Path
 
 import bcrypt
 import jwt
+from dotenv import load_dotenv
 
 from models.utilizador import Utilizador
 from repositories.utilizador_repository import UtilizadorRepository
 
-# a chave secreta vem de uma variável de ambiente (nunca escrita no código em produção)
-SECRET_KEY = os.environ.get("LINGUAVIVA_SECRET", "dev-secret-linguaviva-32-caracteres")
+# a chave secreta vem do ficheiro .env (que não vai para o GitHub) — nunca escrita no código
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")   # desktop/.env
+SECRET_KEY = os.environ.get("LINGUAVIVA_SECRET")
+if not SECRET_KEY:
+    raise RuntimeError("Falta a LINGUAVIVA_SECRET: copie o .env.example para .env e mude o valor.")
 EMISSOR = "linguaviva"
 HORAS_SESSAO = 8
 
@@ -67,7 +72,7 @@ class AuthService:
     def criar_token(self, utilizador):
         agora = datetime.datetime.now(datetime.timezone.utc)
         payload = {
-            "sub": utilizador._username,
+            "login": utilizador._username,
             "perfil": utilizador._perfil.lower(),   # "secretaria" | "professor" | "direcao"
             "iat": agora,
             "exp": agora + datetime.timedelta(hours=HORAS_SESSAO),

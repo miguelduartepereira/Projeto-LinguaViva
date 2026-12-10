@@ -89,8 +89,13 @@ Projeto LinguaViva/
 A partir da raiz do projeto:
 
 ```bash
+pip install -r requirements.txt
+copy .env.example .env        (e mudar o valor da LINGUAVIVA_SECRET)
 python main.py
 ```
+
+A chave secreta dos tokens JWT (`LINGUAVIVA_SECRET`) é lida do ficheiro `.env`, que está no
+`.gitignore` e por isso não vai para o GitHub. Sem ela a aplicação não arranca.
 
 No primeiro arranque, a base de dados (`db/linguaviva.db`) é **criada automaticamente** a partir
 do `db/schema.sql` — não é preciso configurar nada. O ficheiro `.db` não é versionado no
